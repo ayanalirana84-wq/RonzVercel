@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Ronz Vercel — Live Deployment Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+      --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-snappy: cubic-bezier(0.2, 0, 0, 1);
+
+      --radius-pill: 9999px;
+      --radius-card: 24px;
+      --radius-chip: 14px;
+    }
+
+    [data-theme="dark"] {
+      --bg-canvas: #07090e;
+      --bg-elevated: rgba(16, 20, 30, 0.72);
+      --bg-elevated-hover: rgba(24, 30, 45, 0.88);
+      --bg-surface-subtle: rgba(255, 255, 255, 0.04);
+      --border-hairline: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+
+      --text-primary: #f5f7fb;
+      --text-secondary: #9aa4b8;
+      --text-muted: #657086;
+
+      --accent: #6c8cff;
+      --accent-soft: rgba(108, 140, 255, 0.14);
+      --accent-glow: rgba(108, 140, 255, 0.32);
+
+      --ok: #34d399;
+      --ok-bg: rgba(52, 211, 153, 0.12);
+      --warn: #fbbf24;
+      --err: #f87171;
+
+      --orb-1: rgba(108, 140, 255, 0.18);
+      --orb-2: rgba(56, 189, 248, 0.11);
+      --shadow-card: 0 12px 32px -12px rgba(0, 0, 0, 0.55);
+    }
+
+    [data-theme="light"] {
+      --bg-canvas: #f5f7fb;
+      --bg-elevated: rgba(255, 255, 255, 0.78);
+      --bg-elevated-hover: rgba(255, 255, 255, 0.96);
+      --bg-surface-subtle: rgba(15, 23, 42, 0.04);
+      --border-hairline: rgba(15, 23, 42, 0.08);
+      --border-strong: rgba(15, 23, 42, 0.16);
+
+      --text-primary: #0d1321;
+      --text-secondary: #4e596e;
+      --text-muted: #7c879c;
+
+      --accent: #3b63f5;
+      --accent-soft: rgba(59, 99, 245, 0.10);
+      --accent-glow: rgba(59, 99, 245, 0.22);
+
+      --ok: #059669;
+      --ok-bg: rgba(5, 150, 105, 0.10);
+      --warn: #d97706;
+      --err: #dc2626;
+
+      --orb-1: rgba(59, 99, 245, 0.12);
+      --orb-2: rgba(14, 165, 233, 0.09);
+      --shadow-card: 0 12px 28px -14px rgba(15, 23, 42, 0.12);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.45;
+      overflow-x: hidden;
+      transition: background-color 320ms var(--ease-snappy), color 320ms var(--ease-snappy);
+    }
+
+    /* Ambient non-distracting aura */
+    .ambient-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(95px);
+      transform: translate3d(0, 0, 0);
+      animation: floatOrb 18s ease-in-out infinite alternate;
+    }
+
+    .orb-1 {
+      width: 440px;
+      height: 440px;
+      top: -140px;
+      right: -110px;
+      background: var(--orb-1);
+    }
+
+    .orb-2 {
+      width: 380px;
+      height: 380px;
+      bottom: -140px;
+      left: -120px;
+      background: var(--orb-2);
+      animation-delay: -6s;
+    }
+
+    @keyframes floatOrb {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(-24px, 26px, 0) scale(1.06); }
+    }
+
+    /* Top sync progress line */
+    .sync-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2.5px;
+      z-index: 50;
+      background: transparent;
+      overflow: hidden;
+      opacity: 0;
+      transition: opacity 220ms ease;
+    }
+
+    .sync-bar.active {
+      opacity: 1;
+    }
+
+    .sync-bar::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      width: 42%;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(90deg, transparent, var(--accent), var(--ok), transparent);
+      animation: sweepBar 1.15s var(--ease-snappy) infinite;
+    }
+
+    @keyframes sweepBar {
+      0% { transform: translateX(-110%); }
+      100% { transform: translateX(340%); }
+    }
+
+    /* Main Container */
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 18px 80px;
+    }
+
+    @media (min-width: 640px) {
+      .app-shell {
+        padding: 36px 28px 96px;
+      }
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 24px;
+      animation: fadeSlideDown 520ms var(--ease-spring) both;
+    }
+
+    @keyframes fadeSlideDown {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 15px;
+      background: linear-gradient(135deg, var(--accent), #38bdf8);
+      display: grid;
+      place-items: center;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 18px;
+      box-shadow: 0 8px 20px -6px var(--accent-glow);
+      flex-shrink: 0;
+    }
+
+    .brand-title-wrap {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      background: var(--ok-bg);
+      color: var(--ok);
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }
+
+    .pulse-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      animation: pulseDot 2s ease-in-out infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.8); }
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .icon-pill-btn {
+      height: 40px;
+      padding: 0 14px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-elevated);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      cursor: pointer;
+      transition: transform 200ms var(--ease-spring), background-color 200ms ease, border-color 200ms ease;
+    }
+
+    .icon-pill-btn:hover {
+      background: var(--bg-elevated-hover);
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+
+    .icon-pill-btn:active {
+      transform: scale(0.96);
+    }
+
+    .icon-only {
+      width: 40px;
+      padding: 0;
+    }
+
+    .spin-svg {
+      transition: transform 450ms var(--ease-spring);
+    }
+
+    .spinning .spin-svg {
+      animation: spin360 750ms linear infinite;
+    }
+
+    @keyframes spin360 {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Search & Filter Bar */
+    .controls-row {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 24px;
+      animation: fadeSlideDown 600ms var(--ease-spring) both;
+    }
+
+    @media (min-width: 640px) {
+      .controls-row {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      max-width: 520px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+      display: flex;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 46px;
+      padding: 0 42px 0 44px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-elevated);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      font-weight: 500;
+      outline: none;
+      transition: border-color 200ms ease, box-shadow 200ms ease, background-color 200ms ease;
+    }
+
+    .search-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+      background: var(--bg-elevated-hover);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+    }
+
+    .clear-btn {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 28px;
+      height: 28px;
+      border-radius: var(--radius-pill);
+      border: none;
+      background: var(--bg-surface-subtle);
+      color: var(--text-secondary);
+      display: none;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .clear-btn.visible {
+      display: grid;
+    }
+
+    .meta-pills {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .meta-pill {
+      height: 36px;
+      padding: 0 14px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface-subtle);
+      color: var(--text-secondary);
+      font-size: 0.78rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: all 180ms var(--ease-snappy);
+    }
+
+    .meta-pill.active, .meta-pill:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+      background: var(--bg-elevated);
+    }
+
+    .count-badge {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Projects Grid */
+    .projects-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 640px) {
+      .projects-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px;
+      }
+    }
+
+    @media (min-width: 980px) {
+      .projects-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    /* Clean Project Card */
+    .project-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 20px;
+      border-radius: var(--radius-card);
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-elevated);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      box-shadow: var(--shadow-card);
+      opacity: 0;
+      transform: translateY(14px) scale(0.985);
+      animation: cardEnter 460ms var(--ease-spring) forwards;
+      animation-delay: var(--stagger, 0ms);
+      transition: transform 240ms var(--ease-spring), border-color 220ms ease, background-color 220ms ease;
+    }
+
+    @keyframes cardEnter {
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .project-card:hover {
+      transform: translateY(-4px) scale(1.005);
+      border-color: var(--border-strong);
+      background: var(--bg-elevated-hover);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .project-name {
+      font-size: 1.04rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      word-break: break-word;
+    }
+
+    .status-dot-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 0.7rem;
+      font-weight: 600;
+      background: var(--ok-bg);
+      color: var(--ok);
+      flex-shrink: 0;
+    }
+
+    .status-dot-tag.building {
+      background: rgba(251, 191, 36, 0.12);
+      color: var(--warn);
+    }
+
+    .status-dot-tag.error {
+      background: rgba(248, 113, 113, 0.12);
+      color: var(--err);
+    }
+
+    .project-url-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      padding: 8px 12px;
+      border-radius: var(--radius-chip);
+      background: var(--bg-surface-subtle);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .project-url-link {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      text-decoration: none;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1;
+      transition: color 160ms ease;
+    }
+
+    .project-url-link:hover {
+      color: var(--accent);
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 4px;
+    }
+
+    .updated-label {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .card-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .pill-action {
+      height: 34px;
+      padding: 0 13px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface-subtle);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: all 180ms var(--ease-spring);
+    }
+
+    .pill-action:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-elevated-hover);
+      transform: translateY(-1px);
+    }
+
+    .pill-action:active {
+      transform: scale(0.95);
+    }
+
+    .pill-action.primary {
+      background: var(--accent);
+      border-color: transparent;
+      color: #ffffff;
+      box-shadow: 0 6px 16px -6px var(--accent-glow);
+    }
+
+    .pill-action.primary:hover {
+      filter: brightness(1.07);
+    }
+
+    .pill-action.copied {
+      background: var(--ok-bg);
+      border-color: var(--ok);
+      color: var(--ok);
+    }
+
+    /* Skeleton Loader */
+    .skeleton-card {
+      height: 154px;
+      border-radius: var(--radius-card);
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-elevated);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .skel-line {
+      height: 14px;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(
+        90deg,
+        var(--bg-surface-subtle) 25%,
+        rgba(255, 255, 255, 0.08) 50%,
+        var(--bg-surface-subtle) 75%
+      );
+      background-size: 200% 100%;
+      animation: shimmer 1.4s infinite linear;
+    }
+
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* Empty / Error State */
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 56px 20px;
+      border-radius: var(--radius-card);
+      border: 1px dashed var(--border-strong);
+      background: var(--bg-elevated);
+    }
+
+    .empty-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .empty-desc {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      margin-bottom: 16px;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translate(-50%, 24px);
+      padding: 10px 18px;
+      border-radius: var(--radius-pill);
+      background: var(--text-primary);
+      color: var(--bg-canvas);
+      font-size: 0.82rem;
+      font-weight: 700;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 100;
+      transition: transform 320ms var(--ease-spring), opacity 220ms ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-layer" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+  </div>
+
+  <div id="syncBar" class="sync-bar" role="progressbar" aria-label="Syncing Vercel projects"></div>
+
+  <main class="app-shell">
+    <header class="header">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">R</div>
+        <div class="brand-title-wrap">
+          <div class="brand-title">
+            <span>Ronz Vercel</span>
+            <span class="live-pill"><span class="pulse-dot"></span>Auto-Sync</span>
+          </div>
+          <p class="brand-sub" id="syncStatusText">Connecting to your Vercel deployments...</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="refreshBtn" class="icon-pill-btn" type="button" title="Sync now">
+          <svg class="spin-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+            <path d="M3 3v5h5"/>
+            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+            <path d="M16 16h5v5"/>
+          </svg>
+          <span>Sync</span>
+        </button>
+
+        <button id="themeBtn" class="icon-pill-btn icon-only" type="button" aria-label="Toggle theme" title="Toggle theme">
+          <svg id="themeIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2"/><path d="M12 20v2"/>
+            <path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/>
+            <path d="M2 12h2"/><path d="M20 12h2"/>
+            <path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <section class="controls-row" aria-label="Search and filter controls">
+      <div class="search-box">
+        <span class="search-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+          </svg>
+        </span>
+        <input id="searchInput" class="search-input" type="search" placeholder="Search by site name or .vercel.app link..." autocomplete="off" spellcheck="false" />
+        <button id="clearSearchBtn" class="clear-btn" type="button" aria-label="Clear search">✕</button>
+      </div>
+
+      <div class="meta-pills">
+        <span class="meta-pill">
+          <span>Sites</span>
+          <span id="projectCount" class="count-badge">—</span>
+        </span>
+        <button id="sortToggleBtn" class="meta-pill active" type="button" title="Toggle sort order">
+          <span id="sortLabel">Recent first</span>
+        </button>
+      </div>
+    </section>
+
+    <section id="projectsGrid" class="projects-grid" aria-live="polite"></section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const CACHE_KEY = 'ronz_vercel_projects_cache_v1';
+      const THEME_KEY = 'ronz_vercel_theme_v1';
+      const AUTO_POLL_MS = 60 * 1000; // Silently re-check every 60s when visible
+
+      const state = {
+        projects: [],
+        query: '',
+        sortBy: 'recent', // 'recent' | 'name'
+        loading: false
+      };
+
+      const els = {
+        grid: document.getElementById('projectsGrid'),
+        search: document.getElementById('searchInput'),
+        clearSearch: document.getElementById('clearSearchBtn'),
+        count: document.getElementById('projectCount'),
+        sortBtn: document.getElementById('sortToggleBtn'),
+        sortLabel: document.getElementById('sortLabel'),
+        refreshBtn: document.getElementById('refreshBtn'),
+        themeBtn: document.getElementById('themeBtn'),
+        syncBar: document.getElementById('syncBar'),
+        statusText: document.getElementById('syncStatusText'),
+        toast: document.getElementById('toast')
+      };
+
+      let toastTimer = null;
+      function showToast(msg) {
+        els.toast.textContent = msg;
+        els.toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => els.toast.classList.remove('show'), 2000);
+      }
+
+      // Theme handling
+      function applyTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        try { localStorage.setItem(THEME_KEY, theme); } catch (_) {}
+      }
+
+      const savedTheme = (() => {
+        try { return localStorage.getItem(THEME_KEY); } catch (_) { return null; }
+      })();
+      if (savedTheme === 'light' || savedTheme === 'dark') {
+        applyTheme(savedTheme);
+      } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+        applyTheme('light');
+      }
+
+      els.themeBtn.addEventListener('click', () => {
+        const current = document.documentElement.getAttribute('data-theme');
+        applyTheme(current === 'dark' ? 'light' : 'dark');
+      });
+
+      function formatRelativeTime(ts) {
+        if (!ts) return 'Updated recently';
+        const diffSec = Math.max(1, Math.floor((Date.now() - Number(ts)) / 1000));
+        if (diffSec < 60) return 'Just now';
+        const mins = Math.floor(diffSec / 60);
+        if (mins < 60) return `${mins}m ago`;
+        const hrs = Math.floor(mins / 60);
+        if (hrs < 24) return `${hrs}h ago`;
+        const days = Math.floor(hrs / 24);
+        if (days < 30) return `${days}d ago`;
+        const months = Math.floor(days / 30);
+        return `${months}mo ago`;
+      }
+
+      function getStatusMeta(readyState) {
+        const s = String(readyState || 'READY').toUpperCase();
+        if (s === 'READY') return { label: 'Live', cls: '' };
+        if (s === 'BUILDING' || s === 'QUEUED' || s === 'INITIALIZING') return { label: 'Building', cls: 'building' };
+        if (s === 'ERROR' || s === 'CANCELED') return { label: 'Issue', cls: 'error' };
+        return { label: 'Live', cls: '' };
+      }
+
+      function renderSkeletons(count = 6) {
+        els.grid.innerHTML = Array.from({ length: count })
+          .map(() => `
+            <div class="skeleton-card" aria-hidden="true">
+              <div>
+                <div class="skel-line" style="width: 58%; margin-bottom: 10px;"></div>
+                <div class="skel-line" style="width: 84%; height: 11px;"></div>
+              </div>
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div class="skel-line" style="width: 24%; height: 10px;"></div>
+                <div class="skel-line" style="width: 34%; height: 32px;"></div>
+              </div>
+            </div>
+          `)
+          .join('');
+      }
+
+      function getFilteredProjects() {
+        const q = state.query.trim().toLowerCase();
+        let list = state.projects.slice();
+
+        if (q) {
+          list = list.filter(
+            (p) =>
+              String(p.name || '').toLowerCase().includes(q) ||
+              String(p.url || '').toLowerCase().includes(q)
+          );
+        }
+
+        if (state.sortBy === 'name') {
+          list.sort((a, b) => String(a.name).localeCompare(String(b.name)));
+        } else {
+          list.sort((a, b) => (Number(b.updatedAt) || 0) - (Number(a.updatedAt) || 0));
+        }
+
+        return list;
+      }
+
+      function escapeHtml(str) {
+        return String(str || '').replace(/[&<>"']/g, (m) => ({
+          '&': '&amp;',
+          '<': '&lt;',
+          '>': '&gt;',
+          '"': '&quot;',
+          "'": '&#39;'
+        }[m]));
+      }
+
+      function renderProjects() {
+        const filtered = getFilteredProjects();
+        els.count.textContent = String(filtered.length);
+
+        if (!filtered.length) {
+          els.grid.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-title">${state.query ? 'No matching sites found' : 'No Vercel sites found yet'}</div>
+              <div class="empty-desc">${
+                state.query
+                  ? 'Try another keyword or clear your search filter.'
+                  : 'Deploy a project to Vercel and tap Sync to see it appear here automatically.'
+              }</div>
+              ${
+                state.query
+                  ? `<button id="resetFilterBtn" class="pill-action primary" type="button">Clear search</button>`
+                  : `<button id="retryEmptyBtn" class="pill-action primary" type="button">Sync now</button>`
+              }
+            </div>
+          `;
+          const resetBtn = document.getElementById('resetFilterBtn');
+          if (resetBtn) {
+            resetBtn.addEventListener('click', () => {
+              state.query = '';
+              els.search.value = '';
+              els.clearSearch.classList.remove('visible');
+              renderProjects();
+            });
+          }
+          const retryBtn = document.getElementById('retryEmptyBtn');
+          if (retryBtn) {
+            retryBtn.addEventListener('click', () => syncProjects(true));
+          }
+          return;
+        }
+
+        const frag = document.createDocumentFragment();
+
+        filtered.forEach((proj, idx) => {
+          const card = document.createElement('article');
+          card.className = 'project-card';
+          card.style.setProperty('--stagger', `${Math.min(idx * 35, 350)}ms`);
+
+          const status = getStatusMeta(proj.readyState);
+          const cleanUrl = escapeHtml(proj.url);
+          const displayUrl = escapeHtml(String(proj.url || '').replace(/^https?:\/\//, ''));
+          const safeName = escapeHtml(proj.name);
+
+          card.innerHTML = `
+            <div>
+              <div class="card-top">
+                <h2 class="project-name">${safeName}</h2>
+                <span class="status-dot-tag ${status.cls}">
+                  <span class="pulse-dot"></span>${status.label}
+                </span>
+              </div>
+              <div class="project-url-row">
+                <a class="project-url-link" href="${cleanUrl}" target="_blank" rel="noopener noreferrer" title="${cleanUrl}">
+                  ${displayUrl}
+                </a>
+              </div>
+            </div>
+            <div class="card-footer">
+              <span class="updated-label">${formatRelativeTime(proj.updatedAt)}</span>
+              <div class="card-actions">
+                <button class="pill-action copy-btn" type="button" data-url="${cleanUrl}" title="Copy link">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+                  </svg>
+                  <span>Copy</span>
+                </button>
+                <a class="pill-action primary" href="${cleanUrl}" target="_blank" rel="noopener noreferrer">
+                  <span>Open</span>
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M7 17 17 7"/><path d="M7 7h10v10"/>
+                  </svg>
+                </a>
+              </div>
+            </div>
+          `;
+
+          const copyBtn = card.querySelector('.copy-btn');
+          copyBtn.addEventListener('click', async () => {
+            const urlToCopy = copyBtn.getAttribute('data-url');
+            try {
+              await navigator.clipboard.writeText(urlToCopy);
+            } catch (_) {
+              const ta = document.createElement('textarea');
+              ta.value = urlToCopy;
+              document.body.appendChild(ta);
+              ta.select();
+              document.execCommand('copy');
+              ta.remove();
+            }
+            copyBtn.classList.add('copied');
+            const labelEl = copyBtn.querySelector('span');
+            const prevText = labelEl.textContent;
+            labelEl.textContent = 'Copied';
+            showToast('Link copied');
+            setTimeout(() => {
+              copyBtn.classList.remove('copied');
+              labelEl.textContent = prevText;
+            }, 1500);
+          });
+
+          frag.appendChild(card);
+        });
+
+        els.grid.innerHTML = '';
+        els.grid.appendChild(frag);
+      }
+
+      function readCache() {
+        try {
+          const raw = localStorage.getItem(CACHE_KEY);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.projects)) return parsed;
+        } catch (_) {}
+        return null;
+      }
+
+      function writeCache(projects) {
+        try {
+          localStorage.setItem(CACHE_KEY, JSON.stringify({ projects, savedAt: Date.now() }));
+        } catch (_) {}
+      }
+
+      async function syncProjects(notifyUser = false) {
+        if (state.loading) return;
+        state.loading = true;
+        els.syncBar.classList.add('active');
+        els.refreshBtn.classList.add('spinning');
+
+        try {
+          const res = await fetch('/api/projects?_=' + Date.now(), { cache: 'no-store' });
+          const data = await res.json();
+
+          if (!res.ok || !data || !Array.isArray(data.projects)) {
+            throw new Error((data && (data.error || data.message)) || 'Sync failed');
+          }
+
+          state.projects = data.projects;
+          writeCache(state.projects);
+          renderProjects();
+
+          const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          els.statusText.textContent = `${state.projects.length} live sites synced · Updated at ${nowStr}`;
+          if (notifyUser) showToast('Synced with Vercel');
+        } catch (err) {
+          if (!state.projects.length) {
+            els.grid.innerHTML = `
+              <div class="empty-state">
+                <div class="empty-title">Could not load projects</div>
+                <div class="empty-desc">${escapeHtml(err.message || 'Check connection and try again.')}</div>
+                <button id="errRetryBtn" class="pill-action primary" type="button">Try again</button>
+              </div>
+            `;
+            const btn = document.getElementById('errRetryBtn');
+            if (btn) btn.addEventListener('click', () => syncProjects(true));
+          }
+          els.statusText.textContent = 'Sync interrupted · Showing cached list';
+          if (notifyUser) showToast('Sync failed');
+        } finally {
+          state.loading = false;
+          els.syncBar.classList.remove('active');
+          els.refreshBtn.classList.remove('spinning');
+        }
+      }
+
+      // Search & sort events
+      els.search.addEventListener('input', (e) => {
+        state.query = e.target.value || '';
+        els.clearSearch.classList.toggle('visible', state.query.length > 0);
+        renderProjects();
+      });
+
+      els.clearSearch.addEventListener('click', () => {
+        state.query = '';
+        els.search.value = '';
+        els.clearSearch.classList.remove('visible');
+        renderProjects();
+        els.search.focus();
+      });
+
+      els.sortBtn.addEventListener('click', () => {
+        if (state.sortBy === 'recent') {
+          state.sortBy = 'name';
+          els.sortLabel.textContent = 'A – Z';
+        } else {
+          state.sortBy = 'recent';
+          els.sortLabel.textContent = 'Recent first';
+        }
+        renderProjects();
+      });
+
+      els.refreshBtn.addEventListener('click', () => syncProjects(true));
+
+      // Background auto-sync when tab becomes visible again
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          syncProjects(false);
+        }
+      });
+
+      setInterval(() => {
+        if (document.visibilityState === 'visible') {
+          syncProjects(false);
+        }
+      }, AUTO_POLL_MS);
+
+      // Instant boot from cache while fetching fresh data silently
+      const cached = readCache();
+      if (cached && cached.projects.length) {
+        state.projects = cached.projects;
+        renderProjects();
+        els.statusText.textContent = `${state.projects.length} cached sites · Refreshing...`;
+      } else {
+        renderSkeletons(6);
+      }
+
+      syncProjects(false);
+    })();
+  </script>
+</body>
+</html>
