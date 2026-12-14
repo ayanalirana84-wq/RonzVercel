@@ -1,0 +1,12 @@
+{
+  "name": "ronz-vercel",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Ronz Vercel \u2014 High-speed, animated, clutter-free hub that automatically lists all Vercel projects and live URLs.",
+  "scripts": {
+    "dev": "vercel dev"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
